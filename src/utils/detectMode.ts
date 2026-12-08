@@ -27,6 +27,11 @@ export function detectMode(
     return Mode.LLAMASWAP;
   if ("role" in serverProps && serverProps.role === "router")
     return Mode.ROUTER;
-  if (data.length > 0 && "max_model_len" in data[0]) return Mode.LEGACY;
+  if (
+    Array.isArray(data) &&
+    data.length > 0 &&
+    "max_model_len" in data[0]
+  )
+    return Mode.LEGACY;
   return Mode.SINGLE;
 }

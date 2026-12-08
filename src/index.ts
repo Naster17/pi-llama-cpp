@@ -36,8 +36,13 @@ export default async function (pi: ExtensionAPI) {
     completionTracker,
   );
 
-  // Register providers once at startup
-  await serverManager.initialize(pi);
+  // Register providers once at startup. Never let a broken/unreachable
+  // server prevent pi from starting: log the failure instead of throwing.
+  try {
+    await serverManager.initialize(pi);
+  } catch (err) {
+    console.error(`[pi-llama-cpp] startup scan failed: ${String(err)}`);
+  }
 
   // Single global /models command
   pi.registerCommand("models", {

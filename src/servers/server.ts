@@ -112,6 +112,11 @@ export abstract class Server {
     );
 
     const { data } = await this.fetchModels();
+    if (!Array.isArray(data)) {
+      throw new Error(
+        `Unexpected /v1/models response from ${this.baseUrl}: missing "data" array`,
+      );
+    }
     const props = await this.fetchServerProps().catch(
       () => ({}) as PropsEndpoint,
     );

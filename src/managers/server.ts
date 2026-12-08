@@ -192,10 +192,25 @@ export class ServerManager {
     // Create all servers in parallel
     const serverOptions = await this.findServerOptions();
     const results = await Promise.all(
-      serverOptions.map(async (opt) => ({
-        options: opt,
-        ...(await this.serverFactory.create(this.settings, opt, timeout)),
-      })),
+      serverOptions.map(async (opt) => {
+        try {
+          return {
+            options: opt,
+            ...(await this.serverFactory.create(
+              this.settings,
+              opt,
+              timeout,
+            )),
+          };
+        } catch {
+          // Never let a single misbehaving server abort the whole scan
+          return {
+            options: opt,
+            server: null,
+            status: ServerStatus.UNREACHABLE,
+          };
+        }
+      }),
     );
 
     // Process results sequentially

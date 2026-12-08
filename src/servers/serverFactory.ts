@@ -105,10 +105,17 @@ export class ServerFactory {
       return { server: null, status: ServerStatus.UNREACHABLE };
     }
 
+    // Malformed /v1/models response (e.g. backend down behind a proxy that
+    // still answers 200): treat the server as unreachable instead of crashing.
+    const modelsData = (auth.value as ModelsEndpoint | undefined)?.data;
+    if (!Array.isArray(modelsData)) {
+      return { server: null, status: ServerStatus.UNREACHABLE };
+    }
+
     // Mode detection
     const mode = detectMode(
       props.status === "fulfilled" ? props.value : ({} as PropsEndpoint),
-      auth.value.data,
+      modelsData,
     );
 
     const Ctor =
